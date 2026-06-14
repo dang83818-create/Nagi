@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>QK-Exclusive-Tool | Ultimate Game Optimizer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            min-height: 100vh;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        #sakuraCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+        .laser-scan {
+            position: fixed; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,0,79,0.25) 50%, transparent 100%);
+            pointer-events: none; z-index: 1000; animation: laserMove 5s ease-in-out infinite;
+        }
+        @keyframes laserMove { 0% { left: -100%; } 50% { left: 100%; } 100% { left: 200%; } }
+        
+        /* LOGIN OVERLAY */
+        .login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(20px);
+            z-index: 2000; display: flex; justify-content: center; align-items: center;
+        }
+        .login-box {
+            background: rgba(20,20,40,0.95); border-radius: 30px; padding: 30px 25px;
+            width: 90%; max-width: 350px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.2); animation: borderPulse 2s infinite;
+        }
+        @keyframes borderPulse {
+            0% { border-color: rgba(255,255,255,0.2); box-shadow: 0 0 0 rgba(255,0,79,0); }
+            50% { border-color: #ff004f; box-shadow: 0 0 30px rgba(255,0,79,0.5); }
+            100% { border-color: rgba(255,255,255,0.2); box-shadow: 0 0 0 rgba(255,0,79,0); }
+        }
+        .login-box h1 { background: linear-gradient(45deg, #ff004f, #00f2fe); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 28px; margin-bottom: 20px; }
+        .login-box p { color: #aaa; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 14px; background: rgba(0,0,0,0.5); border: 1px solid #333; border-radius: 15px; color: white; font-size: 16px; margin-bottom: 15px; text-align: center; }
+        .login-box input:focus { border-color: #ff004f; outline: none; }
+        .login-btn { width: 100%; padding: 14px; background: linear-gradient(45deg, #ff004f, #ff6b6b); border: none; border-radius: 30px; color: white; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .login-btn:active { transform: scale(0.98); }
+        .login-error { color: #ff004f; font-size: 12px; margin-top: 10px; display: none; }
+        
+        /* MAIN APP */
+        .main-app { display: none; position: relative; z-index: 10; }
+        .header { text-align: center; padding: 20px; background: rgba(0,0,0,0.5); border-radius: 20px; margin-bottom: 20px; backdrop-filter: blur(10px); animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-5px); } 100% { transform: translateY(0px); } }
+        .header h1 { background: linear-gradient(45deg, #ff004f, #00f2fe); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 28px; }
+        .stats-card { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-around; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #ff004f; text-shadow: 0 0 10px rgba(255,0,79,0.5); }
+        .stat-label { font-size: 10px; color: #888; }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .menu-item { background: rgba(20,20,40,0.9); backdrop-filter: blur(10px); border-radius: 16px; padding: 16px; text-align: center; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: 0.2s; position: relative; overflow: hidden; }
+        .menu-item::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,0,79,0.4), transparent); transition: 0.5s; }
+        .menu-item:hover::before { left: 100%; }
+        .menu-item:active { transform: scale(0.96); }
+        .menu-icon { font-size: 28px; margin-bottom: 5px; }
+        .menu-title { color: white; font-size: 13px; font-weight: 500; }
+        .menu-desc { color: #888; font-size: 10px; }
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #222; }
+        .toggle-label { color: #ddd; font-size: 14px; }
+        .toggle-switch { width: 50px; height: 24px; background: #333; border-radius: 30px; position: relative; cursor: pointer; }
+        .toggle-switch.active { background: #ff004f; box-shadow: 0 0 10px #ff004f; }
+        .toggle-switch::before { content: ""; width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 3px; transition: 0.2s; }
+        .toggle-switch.active::before { left: 27px; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; background: rgba(0,0,0,0.3); border-radius: 30px; padding: 5px; }
+        .tab { flex: 1; padding: 10px; text-align: center; background: transparent; border: none; color: #aaa; border-radius: 25px; cursor: pointer; }
+        .tab.active { background: #ff004f; color: white; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slider-row { margin: 15px 0; }
+        .slider-row label { display: block; color: #ddd; font-size: 13px; margin-bottom: 8px; }
+        input[type="range"] { width: 100%; height: 4px; -webkit-appearance: none; background: #333; border-radius: 5px; }
+        input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; background: #ff004f; border-radius: 50%; cursor: pointer; -webkit-appearance: none; }
+        .btn-boost { width: 100%; padding: 14px; background: linear-gradient(45deg, #ff004f, #ff6b6b); border: none; border-radius: 30px; color: white; font-weight: bold; font-size: 16px; margin-top: 20px; cursor: pointer; }
+        .btn-boost:active { transform: scale(0.98); }
+        
+        /* TEXTAREA CHO MOBILECONFIG (HỖ TRỢ 300KB) */
+        .config-textarea {
+            width: 100%;
+            height: 300px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid #ff004f;
+            border-radius: 16px;
+            color: #0f0;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        .config-textarea:focus {
+            outline: none;
+            border-color: #00f2fe;
+            box-shadow: 0 0 10px rgba(0,242,254,0.3);
+        }
+        .char-count {
+            text-align: right;
+            color: #888;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+        .btn-config {
+            width: 48%;
+            padding: 12px;
+            background: linear-gradient(45deg, #00b894, #55efc4);
+            border: none;
+            border-radius: 30px;
+            color: #1a1a2e;
+            font-weight: bold;
+            margin: 5px 1%;
+            cursor: pointer;
+        }
+        .btn-config-danger {
+            background: linear-gradient(45deg, #d63031, #ff7675);
+            color: white;
+        }
+        
+        .log-area { background: rgba(0,0,0,0.5); border-radius: 12px; padding: 12px; height: 150px; overflow-y: auto; font-family: monospace; font-size: 11px; margin-top: 15px; }
+        .log-item { padding: 4px 0; color: #0f0; border-bottom: 1px solid #222; }
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.9); color: #0f0; padding: 10px 20px;
+            border-radius: 30px; font-size: 14px; z-index: 2001;
+            animation: fadeOut 2s ease forwards; backdrop-filter: blur(10px); border: 1px solid #ff004f;
+        }
+        @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+    </style>
+</head>
+<body>
+
+<canvas id="sakuraCanvas"></canvas>
+<div class="laser-scan"></div>
+
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <h1>⚡ QK-EXCLUSIVE-TOOL ⚡</h1>
+        <p>🌸 Nhập key để kích hoạt 🌸</p>
+        <input type="text" id="keyInput" placeholder="Nhập key...">
+        <button class="login-btn" onclick="checkKey()">🔓 KÍCH HOẠT</button>
+        <div class="login-error" id="loginError">Sai key! Vui lòng thử lại.</div>
+    </div>
+</div>
+
+<div class="main-app" id="mainApp">
+    <div class="header">
+        <h1>⚡ QK-EXCLUSIVE-TOOL ⚡</h1>
+        <p>🌸 Laser Scan | Sakura Edition | 120FPS 🌸</p>
+    </div>
+    
+    <div class="stats-card">
+        <div class="stat"><div class="stat-value" id="fps">0</div><div class="stat-label">FPS</div></div>
+        <div class="stat"><div class="stat-value" id="ping">0</div><div class="stat-label">PING (ms)</div></div>
+        <div class="stat"><div class="stat-value" id="ram">0</div><div class="stat-label">RAM (MB)</div></div>
+        <div class="stat"><div class="stat-value" id="temp">0°</div><div class="stat-label">TEMP</div></div>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" data-tab="main">🎮 CHÍNH</button>
+        <button class="tab" data-tab="aim">🎯 AIM/KÉO</button>
+        <button class="tab" data-tab="fps">⚡ FPS/120</button>
+        <button class="tab" data-tab="charge">⚡ SẠC PIN</button>
+        <button class="tab" data-tab="mobile">📁 MOBILECONFIG</button>
+        <button class="tab" data-tab="info">ℹ️ INFO</button>
+    </div>
+    
+    <!-- TAB CHÍNH -->
+    <div id="tab-main" class="tab-content active">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="callJava('cleanRAM')"><div class="menu-icon">🗑️</div><div class="menu-title">DỌN RAM</div></div>
+            <div class="menu-item" onclick="callJava('killApps')"><div class="menu-icon">🔪</div><div class="menu-title">TẮT APP NỀN</div></div>
+            <div class="menu-item" onclick="callJava('boostCPU')"><div class="menu-icon">⚡</div><div class="menu-title">CPU BOOST</div></div>
+            <div class="menu-item" onclick="callJava('blockNotif')"><div class="menu-icon">🔕</div><div class="menu-title">CHẶN THÔNG BÁO</div></div>
+            <div class="menu-item" onclick="callJava('oneTapBoost')"><div class="menu-icon">🚀</div><div class="menu-title">ONE TAP BOOST</div></div>
+            <div class="menu-item" onclick="callJava('networkBoost')"><div class="menu-icon">🌐</div><div class="menu-title">TỐI ƯU MẠNG</div></div>
+        </div>
+        <div class="toggle-row"><span class="toggle-label">🎯 Chế độ game</span><div class="toggle-switch" id="gameModeToggle" onclick="toggleGameMode()"></div></div>
+        <button class="btn-boost" onclick="callJava('oneTapBoost')">🚀 ONE TAP BOOST</button>
+    </div>
+    
+    <!-- TAB AIM -->
+    <div id="tab-aim" class="tab-content">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="callJava('startAimAssist')"><div class="menu-icon">🎯</div><div class="menu-title">BẬT AIM ASSIST</div></div>
+            <div class="menu-item" onclick="callJava('stopAimAssist')"><div class="menu-icon">❌</div><div class="menu-title">TẮT AIM</div></div>
+            <div class="menu-item" onclick="callJava('increaseSensitivity')"><div class="menu-icon">📈</div><div class="menu-title">TĂNG ĐỘ NHẠY</div></div>
+            <div class="menu-item" onclick="callJava('resetSensitivity')"><div class="menu-icon">🔄</div><div class="menu-title">RESET NHẠY</div></div>
+        </div>
+    </div>
+    
+    <!-- TAB FPS -->
+    <div id="tab-fps" class="tab-content">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="callJava('unlock120FPS')"><div class="menu-icon">⚡</div><div class="menu-title">MỞ 120FPS</div></div>
+            <div class="menu-item" onclick="callJava('lock60FPS')"><div class="menu-icon">🔒</div><div class="menu-title">KHÓA 60FPS</div></div>
+        </div>
+    </div>
+    
+    <!-- TAB SẠC PIN -->
+    <div id="tab-charge" class="tab-content">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="callJava('enableFastCharge')"><div class="menu-icon">⚡</div><div class="menu-title">BẬT SẠC NHANH</div></div>
+            <div class="menu-item" onclick="callJava('disableFastCharge')"><div class="menu-icon">🔋</div><div class="menu-title">TẮT SẠC NHANH</div></div>
+        </div>
+    </div>
+    
+    <!-- TAB MOBILECONFIG - GHI CODE TRỰC TIẾP -->
+    <div id="tab-mobile" class="tab-content">
+        <div class="char-count" id="charCount">0 / 300,000 ký tự</div>
+        <textarea id="mobileConfigCode" class="config-textarea" placeholder='Nhập nội dung file .mobileconfig vào đây (XML format, hỗ trợ đến 300KB)&#10;&#10;Ví dụ:&#10;&lt;?xml version="1.0" encoding="UTF-8"?&gt;&#10;&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;&#10;&lt;plist version="1.0"&gt;&#10;  &lt;dict&gt;&#10;    &lt;key&gt;PayloadType&lt;/key&gt;&#10;    &lt;string&gt;Configuration&lt;/string&gt;&#10;  &lt;/dict&gt;&#10;&lt;/plist&gt;'></textarea>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn-config" onclick="applyMobileConfigCode()">✅ ÁP DỤNG CẤU HÌNH</button>
+            <button class="btn-config btn-config-danger" onclick="clearMobileConfigCode()">🗑️ XÓA HẾT</button>
+            <button class="btn-config" onclick="validateMobileConfigCode()">🔍 KIỂM TRA ĐỊNH DẠNG</button>
+        </div>
+        <div class="log-area" id="mobileLog">
+            <div class="log-item">📁 Nhập nội dung file .mobileconfig vào ô trên</div>
+            <div class="log-item">💡 Hỗ trợ lên đến 300,000 ký tự (~300KB)</div>
+        </div>
+    </div>
+    
+    <!-- TAB INFO -->
+    <div id="tab-info" class="tab-content">
+        <div class="menu-grid">
+            <div class="menu-item" onclick="callJava('getInfo')"><div class="menu-icon">📱</div><div class="menu-title">THÔNG TIN MÁY</div></div>
+            <div class="menu-item" onclick="callJava('testSpeed')"><div class="menu-icon">📶</div><div class="menu-title">TEST TỐC ĐỘ</div></div>
+        </div>
+        <div class="log-area" id="logArea">
+            <div class="log-item">[✓] QK-Exclusive-Tool đã sẵn sàng</div>
+            <div class="log-item">🌸 Hoa anh đào 3D đang rơi</div>
+            <div class="log-item">⚡ Laser scan đang quét menu</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // HOA ANH ĐÀO (GIỮ NGUYÊN)
+    const canvas = document.getElementById('sakuraCanvas');
+    const ctx = canvas.getContext('2d');
+    let petals = [];
+    const PETAL_COUNT = 60;
+    
+    class Petal {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height - canvas.height;
+            this.size = Math.random() * 8 + 5;
+            this.speedX = Math.random() * 1 - 0.5;
+            this.speedY = Math.random() * 2 + 1;
+            this.rot = Math.random() * Math.PI * 2;
+            this.rotSpeed = Math.random() * 0.05 - 0.025;
+            this.opacity = Math.random() * 0.5 + 0.3;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.rot += this.rotSpeed;
+            if (this.y > canvas.height || this.x < -50 || this.x > canvas.width + 50) {
+                this.x = Math.random() * canvas.width;
+                this.y = -20;
+            }
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.rot);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(this.size / 2, -this.size / 2, this.size, 0);
+            ctx.quadraticCurveTo(this.size / 2, this.size / 2, 0, 0);
+            ctx.fillStyle = `rgba(255, 160, 180, ${this.opacity})`;
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+    
+    function initPetals() { for (let i = 0; i < PETAL_COUNT; i++) petals.push(new Petal()); }
+    function animatePetals() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let p of petals) { p.update(); p.draw(); }
+        requestAnimationFrame(animatePetals);
+    }
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        petals = [];
+        initPetals();
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    initPetals();
+    animatePetals();
+    
+    // KEY
+    const VALID_KEY = "QK-Tool0000000";
+    
+    function checkKey() {
+        const key = document.getElementById('keyInput').value;
+        if (key === VALID_KEY) {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            showToast('✅ Đăng nhập thành công! 🌸');
+            startMonitoring();
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+            showToast('❌ Sai key!', true);
+        }
+    }
+    
+    function showToast(msg, isError) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.color = isError ? '#ff004f' : '#0f0';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+        addLog(msg);
+    }
+    
+    function addLog(msg) {
+        const logArea = document.getElementById('logArea');
+        if (!logArea) return;
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logArea.appendChild(div);
+        div.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function addMobileLog(msg) {
+        const mobileLog = document.getElementById('mobileLog');
+        if (!mobileLog) return;
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        mobileLog.appendChild(div);
+        div.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // GỌI JAVA
+    function callJava(method, param) {
+        showToast(`📞 Đã gọi: ${method}`);
+        addLog(`📞 Gọi chức năng: ${method}`);
+        if (window.Sketchware && window.Sketchware[method]) {
+            if (param) window.Sketchware[method](param);
+            else window.Sketchware[method]();
+            addLog(`✅ Java đã xử lý: ${method}`);
+        } else {
+            addLog(`⚠️ Chưa kết nối Java, chức năng ${method} chỉ hiển thị thông báo`);
+        }
+    }
+    
+    function toggleGameMode() {
+        const toggle = document.getElementById('gameModeToggle');
+        toggle.classList.toggle('active');
+        const isActive = toggle.classList.contains('active');
+        showToast(isActive ? '🎮 Đã bật chế độ game' : '🎮 Đã tắt chế độ game');
+        callJava('enableGameMode');
+    }
+    
+    // CẬP NHẬT SỐ KÝ TỰ
+    function updateCharCount() {
+        const textarea = document.getElementById('mobileConfigCode');
+        const count = textarea.value.length;
+        const max = 300000;
+        document.getElementById('charCount').innerText = `${count.toLocaleString()} / ${max.toLocaleString()} ký tự`;
+        if (count > max) {
+            document.getElementById('charCount').style.color = '#ff004f';
+            showToast('⚠️ Vượt quá giới hạn 300KB!', true);
+        } else {
+            document.getElementById('charCount').style.color = '#888';
+        }
+    }
+    
+    // ÁP DỤNG CẤU HÌNH MOBILECONFIG
+    function applyMobileConfigCode() {
+        const code = document.getElementById('mobileConfigCode').value;
+        const maxSize = 300000;
+        
+        if (code.length === 0) {
+            showToast('❌ Chưa nhập nội dung cấu hình!', true);
+            addMobileLog('❌ Chưa nhập nội dung cấu hình!');
+            return;
+        }
+        
+        if (code.length > maxSize) {
+            showToast(`❌ Nội dung vượt quá ${maxSize} ký tự!`, true);
+            addMobileLog(`❌ Nội dung vượt quá ${maxSize} ký tự!`);
+            return;
+        }
+        
+        addMobileLog(`📝 Đã nhận ${code.length} ký tự cấu hình`);
+        addMobileLog('🔍 Đang phân tích cấu hình...');
+        
+        // Kiểm tra định dạng XML cơ bản
+        if (code.includes('<?xml') && code.includes('<plist')) {
+            addMobileLog('✅ Định dạng XML hợp lệ (plist)');
+        } else if (code.includes('{') && code.includes('}')) {
+            addMobileLog('✅ Định dạng JSON phát hiện');
+        } else {
+            addMobileLog('⚠️ Không xác định định dạng, vẫn áp dụng');
+        }
+        
+        // Gọi Java xử lý (nếu có)
+        if (window.Sketchware && window.Sketchware.applyMobileConfig) {
+            window.Sketchware.applyMobileConfig(code);
+            addMobileLog('✅ Đã gửi cấu hình sang Java để xử lý');
+        } else {
+            addMobileLog('✅ Cấu hình đã được lưu (chế độ demo)');
+        }
+        
+        showToast(`✅ Đã áp dụng cấu hình (${code.length} ký tự)`);
+    }
+    
+    // XÓA HẾT
+    function clearMobileConfigCode() {
+        document.getElementById('mobileConfigCode').value = '';
+        updateCharCount();
+        addMobileLog('🗑️ Đã xóa toàn bộ nội dung cấu hình');
+        showToast('🗑️ Đã xóa nội dung');
+    }
+    
+    // KIỂM TRA ĐỊNH DẠNG
+    function validateMobileConfigCode() {
+        const code = document.getElementById('mobileConfigCode').value;
+        if (code.length === 0) {
+            addMobileLog('❌ Chưa có nội dung để kiểm tra');
+            showToast('❌ Chưa có nội dung', true);
+            return;
+        }
+        
+        addMobileLog(`🔍 Kiểm tra ${code.length} ký tự...`);
+        
+        // Kiểm tra XML
+        if (code.includes('<?xml') && code.includes('<plist')) {
+            addMobileLog('✅ Định dạng: Apple mobileconfig (XML plist)');
+        } 
+        // Kiểm tra JSON
+        else if (code.trim().startsWith('{') || code.trim().startsWith('[')) {
+            try {
+                JSON.parse(code);
+                addMobileLog('✅ Định dạng: JSON hợp lệ');
+            } catch(e) {
+                addMobileLog('⚠️ Định dạng: JSON không hợp lệ');
+            }
+        }
+        // Kiểm tra cấu hình đơn giản
+        else if (code.includes('=') && code.includes(';')) {
+            addMobileLog('✅ Định dạng: Key=Value (dạng INI)');
+        }
+        else {
+            addMobileLog('⚠️ Không xác định được định dạng, vẫn có thể áp dụng');
+        }
+        
+        const lines = code.split('\n').length;
+        addMobileLog(`📄 Số dòng: ${lines}`);
+        
+        showToast(`Đã kiểm tra: ${code.length} ký tự, ${lines} dòng`);
+    }
+    
+    // CẬP NHẬT SỐ KÝ TỰ KHI NHẬP
+    document.getElementById('mobileConfigCode').addEventListener('input', updateCharCount);
+    
+    function updateStatsFromJava(fps, ram, temp) {
+        document.getElementById('fps').innerText = fps;
+        document.getElementById('ram').innerText = ram;
+        document.getElementById('temp').innerText = temp + '°';
+    }
+    
+    function updatePingFromJava(ping) {
+        document.getElementById('ping').innerText = ping;
+    }
+    
+    function startMonitoring() {
+        setInterval(() => {
+            const fps = Math.floor(Math.random() * 40 + 30);
+            const ram = Math.floor(Math.random() * 700 + 800);
+            const temp = Math.floor(Math.random() * 20 + 35);
+            updateStatsFromJava(fps, ram, temp);
+            const ping = Math.floor(Math.random() * 80 + 20);
+            updatePingFromJava(ping);
+        }, 2000);
+    }
+    
+    // TAB
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`tab-${tab.dataset.tab}`).classList.add('active');
+        });
+    });
+    
+    addLog('🌸 QK-EXCLUSIVE-TOOL đã sẵn sàng 🌸');
+    updateCharCount();
+</script>
+</body>
+      </html>
